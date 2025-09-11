@@ -614,7 +614,6 @@
                 <button class="tab-btn" onclick="showTab('stone')">石材岩板</button>
                 <button class="tab-btn" onclick="showTab('island')">橱柜岛台</button>
                 <button class="tab-btn" onclick="showTab('baseboard')">踢脚线</button>
-                <button class="tab-btn" onclick="showTab('hardware')">五金件</button>
             </div>
             
             <!-- 标签页内容 -->
@@ -803,9 +802,9 @@
                                     <label>铰链型号</label>
                                     <div class="material-selector">
                                         <input type="text" class="material-search" id="hingeMaterialSearch" 
-                                               placeholder="选择铰链类型..." onclick="showMaterialOptions('hardware')" 
-                                               onkeyup="filterMaterials('hardware', this.value)" readonly>
-                                        <div class="material-dropdown" id="hardwareMaterialDropdown"></div>
+                                               placeholder="选择铰链类型..." onclick="showMaterialOptions('hinge')" 
+                                               onkeyup="filterMaterials('hinge', this.value)" readonly>
+                                        <div class="material-dropdown" id="hingeMaterialDropdown"></div>
                                     </div>
                                 </div>
                             </div>
@@ -994,28 +993,6 @@
                     </div>
                 </div>
                 
-                <div id="tab-hardware" class="tab-panel">
-                    <div class="calculator-card">
-                        <h3>五金件计算</h3>
-                        <div class="form-group">
-                            <label>项目名称</label>
-                            <input type="text" id="hardwareName" placeholder="例如: 柜门铰链">
-                        </div>
-                        <div class="form-group">
-                            <label>数量 (个)</label>
-                            <input type="number" id="hardwareQuantity" placeholder="数量" min="1" value="1">
-                        </div>
-                        <div class="form-group">
-                            <label>五金类型</label>
-                            <div class="material-selector">
-                                <input type="text" class="material-search" id="hardwareItemMaterialSearch" 
-                                       placeholder="搜索类型..." onclick="showMaterialOptions('hardware')" readonly>
-                                <div class="material-dropdown" id="hardwareItemMaterialDropdown"></div>
-                            </div>
-                        </div>
-                        <button class="btn" onclick="addItem('hardware')">添加五金项目</button>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -1586,8 +1563,15 @@
         function showMaterialOptions(type) {
             hideAllMaterialDropdowns();
             
+            // 处理铰链类型映射
+            const materialType = type === 'hinge' ? 'hardware' : type;
             const dropdown = document.getElementById(type + 'MaterialDropdown');
-            const materials = materialDatabase[type] || [];
+            const materials = materialDatabase[materialType] || [];
+            
+            if (!dropdown) {
+                console.error('找不到下拉菜单元素:', type + 'MaterialDropdown');
+                return;
+            }
             
             dropdown.innerHTML = '';
             materials.forEach(material => {
@@ -1608,14 +1592,25 @@
         function selectMaterial(type, material) {
             selectedMaterials[type] = material;
             const searchInput = document.getElementById(type + 'MaterialSearch');
-            searchInput.value = `${material.name} - ¥${material.price}${material.unit.replace('元', '')}`;
+            if (searchInput) {
+                searchInput.value = `${material.name} - ¥${material.price}${material.unit.replace('元', '')}`;
+            } else {
+                console.error('找不到材料输入框:', type + 'MaterialSearch');
+            }
             hideAllMaterialDropdowns();
         }
 
         // 过滤材料
         function filterMaterials(type, searchTerm) {
+            // 处理铰链类型映射
+            const materialType = type === 'hinge' ? 'hardware' : type;
             const dropdown = document.getElementById(type + 'MaterialDropdown');
-            const materials = materialDatabase[type] || [];
+            const materials = materialDatabase[materialType] || [];
+            
+            if (!dropdown) {
+                console.error('找不到下拉菜单元素:', type + 'MaterialDropdown');
+                return;
+            }
             
             if (!searchTerm) {
                 showMaterialOptions(type);
@@ -1732,10 +1727,6 @@
                     const baseboardLength = parseFloat(document.getElementById('baseboardLength').value) || 0;
                     return baseboardLength > 0 ? { value: baseboardLength, unit: '米', details: '' } : null;
                     
-                case 'hardware':
-                    const hardwareQuantity = parseInt(document.getElementById('hardwareQuantity').value) || 1;
-                    return { value: hardwareQuantity, unit: '个', details: '' };
-                    
                 default:
                     return null;
             }
@@ -1751,8 +1742,7 @@
                 lighting: '灯光',
                 stone: '石材岩板',
                 island: '橱柜岛台',
-                baseboard: '踢脚线',
-                hardware: '五金件'
+                baseboard: '踢脚线'
             };
             return typeNames[type] || type;
         }
@@ -1837,10 +1827,6 @@
                 case 'baseboard':
                     const baseboardLength = document.getElementById('baseboardLength');
                     if (baseboardLength) baseboardLength.value = '';
-                    break;
-                case 'hardware':
-                    const hardwareQuantity = document.getElementById('hardwareQuantity');
-                    if (hardwareQuantity) hardwareQuantity.value = '1';
                     break;
             }
             
