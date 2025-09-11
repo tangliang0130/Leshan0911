@@ -1586,8 +1586,15 @@
         function showMaterialOptions(type) {
             hideAllMaterialDropdowns();
             
+            // 处理铰链类型映射
+            const materialType = type === 'hinge' ? 'hardware' : type;
             const dropdown = document.getElementById(type + 'MaterialDropdown');
-            const materials = materialDatabase[type] || [];
+            const materials = materialDatabase[materialType] || [];
+            
+            if (!dropdown) {
+                console.error('找不到下拉菜单元素:', type + 'MaterialDropdown');
+                return;
+            }
             
             dropdown.innerHTML = '';
             materials.forEach(material => {
@@ -1608,14 +1615,25 @@
         function selectMaterial(type, material) {
             selectedMaterials[type] = material;
             const searchInput = document.getElementById(type + 'MaterialSearch');
-            searchInput.value = `${material.name} - ¥${material.price}${material.unit.replace('元', '')}`;
+            if (searchInput) {
+                searchInput.value = `${material.name} - ¥${material.price}${material.unit.replace('元', '')}`;
+            } else {
+                console.error('找不到材料输入框:', type + 'MaterialSearch');
+            }
             hideAllMaterialDropdowns();
         }
 
         // 过滤材料
         function filterMaterials(type, searchTerm) {
+            // 处理铰链类型映射
+            const materialType = type === 'hinge' ? 'hardware' : type;
             const dropdown = document.getElementById(type + 'MaterialDropdown');
-            const materials = materialDatabase[type] || [];
+            const materials = materialDatabase[materialType] || [];
+            
+            if (!dropdown) {
+                console.error('找不到下拉菜单元素:', type + 'MaterialDropdown');
+                return;
+            }
             
             if (!searchTerm) {
                 showMaterialOptions(type);
