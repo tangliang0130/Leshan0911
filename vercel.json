@@ -1,40 +1,12 @@
 {
-  "functions": {
-    "system.html": {
-      "maxDuration": 10
-    }
-  },
-  "routes": [
+  "rewrites": [
     {
-      "src": "/",
-      "dest": "/index.html"
+      "source": "/system",
+      "destination": "/system.html"
     },
     {
-      "src": "/system",
-      "dest": "/system.html"
-    },
-    {
-      "src": "/system/",
-      "dest": "/system.html"
-    },
-    {
-      "src": "/quote",
-      "dest": "/system.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600"
-        },
-        {
-          "key": "Content-Type",
-          "value": "text/html; charset=utf-8"
-        }
-      ]
+      "source": "/quote",
+      "destination": "/system.html"
     }
   ]
 }
